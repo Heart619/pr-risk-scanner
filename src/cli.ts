@@ -51,7 +51,7 @@ function parseArgs(argv: string[], env: NodeJS.ProcessEnv): CliOptions {
     files: env.INPUT_FILES ? splitFiles(env.INPUT_FILES) : undefined,
     configPath: env.INPUT_CONFIG || undefined,
     format: parseFormat(env.INPUT_FORMAT || 'text'),
-    failOn: parseFailOn(env.INPUT_FAIL_ON || 'high')
+    failOn: parseFailOn(env.INPUT_FAIL_ON || env['INPUT_FAIL-ON'] || 'high')
   };
 
   for (let index = 0; index < argv.length; index += 1) {

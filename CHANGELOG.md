@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2026-06-07
+
+- Read hyphenated GitHub Action `fail-on` input environment variables correctly.
+
 ## 0.1.1 - 2026-06-07
 
 - Quote Action metadata descriptions so GitHub can parse the manifest.
