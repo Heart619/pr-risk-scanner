@@ -1,0 +1,33 @@
+name: PR Risk Scanner
+description: Lightweight PR changed-file risk scoring for maintainers.
+author: Heart619
+inputs:
+  path:
+    description: Repository path to scan.
+    required: false
+    default: .
+  base:
+    description: Base git ref or SHA.
+    required: false
+    default: origin/main
+  head:
+    description: Head git ref or SHA.
+    required: false
+    default: HEAD
+  files:
+    description: Optional comma or newline separated file list. When set, git diff is skipped.
+    required: false
+  format:
+    description: Output format: text, json, or markdown.
+    required: false
+    default: text
+  fail-on:
+    description: Failure threshold: high, medium, or none.
+    required: false
+    default: high
+runs:
+  using: node20
+  main: dist/cli.js
+branding:
+  icon: alert-triangle
+  color: gray-dark
