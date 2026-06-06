@@ -5,6 +5,12 @@ export type FailOn = 'medium' | 'high' | 'none';
 
 export interface ScanOptions {
   files: string[];
+  config?: ScannerConfig;
+}
+
+export interface ScannerConfig {
+  highRiskPrefixes: string[];
+  ignorePrefixes: string[];
 }
 
 export interface Finding {

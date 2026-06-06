@@ -23,6 +23,7 @@ Scan an explicit file list:
 
 ```sh
 npx pr-risk-scanner --files ".github/workflows/ci.yml,package-lock.json" --format json
+npx pr-risk-scanner --files "billing/pricing.ts" --config pr-risk-scanner.config.json
 ```
 
 For local development:
@@ -77,6 +78,21 @@ Medium-risk findings:
 Low-risk findings:
 
 - Documentation-only changes.
+
+## Config
+
+Create `pr-risk-scanner.config.json` to tune repository-specific paths:
+
+```json
+{
+  "highRiskPrefixes": [
+    "billing/"
+  ],
+  "ignorePrefixes": [
+    "docs/generated/"
+  ]
+}
+```
 
 ## Exit Behavior
 
