@@ -1,5 +1,10 @@
 # PR Risk Scanner
 
+[![CI](https://github.com/Heart619/pr-risk-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/Heart619/pr-risk-scanner/actions/workflows/ci.yml)
+[![Dogfood](https://github.com/Heart619/pr-risk-scanner/actions/workflows/dogfood.yml/badge.svg)](https://github.com/Heart619/pr-risk-scanner/actions/workflows/dogfood.yml)
+[![Release](https://img.shields.io/github/v/release/Heart619/pr-risk-scanner)](https://github.com/Heart619/pr-risk-scanner/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Lightweight PR changed-file risk scoring for maintainers. It turns a list of changed file paths into a small review signal so risky pull requests get extra attention.
 
 The scanner does not inspect file contents and does not call external services.
@@ -52,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Heart619/pr-risk-scanner@v0.1.0
+      - uses: Heart619/pr-risk-scanner@v0.1.1
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.sha }}

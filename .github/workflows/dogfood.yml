@@ -1,0 +1,27 @@
+name: Dogfood
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  pr-risk-scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Score known documentation paths with the local action
+        uses: ./
+        with:
+          files: |
+            README.md
+            docs/roadmap.md
+          format: markdown
+          fail-on: none
