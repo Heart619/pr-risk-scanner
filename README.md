@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Heart619/pr-risk-scanner@v0.1.1
+      - uses: Heart619/pr-risk-scanner@v0.1.2
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.sha }}
