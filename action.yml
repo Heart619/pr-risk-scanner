@@ -22,11 +22,11 @@ inputs:
     required: false
     default: pr-risk-scanner.config.json
   format:
-    description: Output format: text, json, or markdown.
+    description: "Output format: text, json, or markdown."
     required: false
     default: text
   fail-on:
-    description: Failure threshold: high, medium, or none.
+    description: "Failure threshold: high, medium, or none."
     required: false
     default: high
 runs:
