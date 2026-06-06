@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getChangedFiles, renderJson, renderMarkdown, renderText, scanChangedFiles } from './index';
+import { getChangedFiles, readConfig, renderJson, renderMarkdown, renderText, scanChangedFiles } from './index';
 import type { FailOn, OutputFormat, RiskLevel } from './types';
 
 interface CliOptions {
@@ -9,6 +9,7 @@ interface CliOptions {
   base: string;
   head: string;
   files?: string[];
+  configPath?: string;
   format: OutputFormat;
   output?: string;
   failOn: FailOn;
@@ -22,7 +23,7 @@ export function run(argv: string[], env: NodeJS.ProcessEnv = process.env): numbe
   try {
     const options = parseArgs(argv, env);
     const files = options.files ?? getChangedFiles(options.rootDir, options.base, options.head);
-    const report = scanChangedFiles({ files });
+    const report = scanChangedFiles({ files, config: readConfig(options.rootDir, options.configPath) });
     const rendered = render(report, options.format);
 
     if (options.output) {
@@ -48,6 +49,7 @@ function parseArgs(argv: string[], env: NodeJS.ProcessEnv): CliOptions {
     base: env.INPUT_BASE || 'origin/main',
     head: env.INPUT_HEAD || 'HEAD',
     files: env.INPUT_FILES ? splitFiles(env.INPUT_FILES) : undefined,
+    configPath: env.INPUT_CONFIG || undefined,
     format: parseFormat(env.INPUT_FORMAT || 'text'),
     failOn: parseFailOn(env.INPUT_FAIL_ON || 'high')
   };
@@ -72,6 +74,10 @@ function parseArgs(argv: string[], env: NodeJS.ProcessEnv): CliOptions {
     }
     if (arg === '--files') {
       options.files = splitFiles(readRequiredValue(argv, (index += 1), '--files'));
+      continue;
+    }
+    if (arg === '--config') {
+      options.configPath = readRequiredValue(argv, (index += 1), '--config');
       continue;
     }
     if (arg === '--format') {
@@ -143,7 +149,7 @@ function shouldFail(riskLevel: RiskLevel, failOn: FailOn): boolean {
 
 function helpText(): string {
   return [
-    'Usage: pr-risk-scanner [path] [--base origin/main] [--head HEAD] [--files README.md,package.json]',
+    'Usage: pr-risk-scanner [path] [--base origin/main] [--head HEAD] [--files README.md,package.json] [--config config.json]',
     '',
     'Scores PR risk from changed file paths. It does not inspect file contents.',
     ''

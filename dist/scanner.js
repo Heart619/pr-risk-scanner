@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.scanChangedFiles = scanChangedFiles;
+const config_1 = require("./config");
 const lockfiles = new Set([
     'bun.lockb',
     'Cargo.lock',
@@ -20,8 +21,9 @@ const manifests = new Set([
     'requirements.txt'
 ]);
 function scanChangedFiles(options) {
-    const files = normalizeFiles(options.files);
-    const findings = files.flatMap((filePath) => findingsForFile(filePath));
+    const config = options.config ?? (0, config_1.emptyConfig)();
+    const files = normalizeFiles(options.files).filter((filePath) => !matchesPrefix(filePath, config.ignorePrefixes));
+    const findings = files.flatMap((filePath) => findingsForFile(filePath, config));
     if (files.length > 0 && findings.length === 0 && files.every(isDocumentationPath)) {
         findings.push({
             ruleId: 'docs-only-change',
@@ -44,9 +46,12 @@ function scanChangedFiles(options) {
 function normalizeFiles(files) {
     return [...new Set(files.map((file) => file.replace(/\\/g, '/').trim()).filter(Boolean))].sort();
 }
-function findingsForFile(filePath) {
+function findingsForFile(filePath, config) {
     const findings = [];
     const basename = filePath.split('/').at(-1) ?? filePath;
+    if (matchesPrefix(filePath, config.highRiskPrefixes)) {
+        findings.push(finding('configured-high-risk-path', 'high', 'Path matches configured high-risk prefix.', filePath));
+    }
     if (filePath.startsWith('.github/workflows/')) {
         findings.push(finding('workflow-change', 'high', 'Workflow changes can alter CI permissions or release behavior.', filePath));
     }
@@ -69,6 +74,9 @@ function findingsForFile(filePath) {
         findings.push(finding('container-change', 'medium', 'Container build or runtime configuration changed.', filePath));
     }
     return findings;
+}
+function matchesPrefix(filePath, prefixes) {
+    return prefixes.some((prefix) => filePath.startsWith(prefix));
 }
 function finding(ruleId, severity, message, filePath) {
     return { ruleId, severity, message, filePath };

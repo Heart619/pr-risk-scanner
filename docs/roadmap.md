@@ -2,7 +2,6 @@
 
 ## Near Term
 
-- Add config-based path risk and ignore rules.
 - Add SARIF output for code scanning integrations.
 - Add optional CODEOWNERS hints.
 

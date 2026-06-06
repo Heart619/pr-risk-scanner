@@ -10,7 +10,7 @@ function run(argv, env = process.env) {
     try {
         const options = parseArgs(argv, env);
         const files = options.files ?? (0, index_1.getChangedFiles)(options.rootDir, options.base, options.head);
-        const report = (0, index_1.scanChangedFiles)({ files });
+        const report = (0, index_1.scanChangedFiles)({ files, config: (0, index_1.readConfig)(options.rootDir, options.configPath) });
         const rendered = render(report, options.format);
         if (options.output) {
             (0, node_fs_1.writeFileSync)(options.output, rendered);
@@ -34,6 +34,7 @@ function parseArgs(argv, env) {
         base: env.INPUT_BASE || 'origin/main',
         head: env.INPUT_HEAD || 'HEAD',
         files: env.INPUT_FILES ? splitFiles(env.INPUT_FILES) : undefined,
+        configPath: env.INPUT_CONFIG || undefined,
         format: parseFormat(env.INPUT_FORMAT || 'text'),
         failOn: parseFailOn(env.INPUT_FAIL_ON || 'high')
     };
@@ -57,6 +58,10 @@ function parseArgs(argv, env) {
         }
         if (arg === '--files') {
             options.files = splitFiles(readRequiredValue(argv, (index += 1), '--files'));
+            continue;
+        }
+        if (arg === '--config') {
+            options.configPath = readRequiredValue(argv, (index += 1), '--config');
             continue;
         }
         if (arg === '--format') {
@@ -120,7 +125,7 @@ function shouldFail(riskLevel, failOn) {
 }
 function helpText() {
     return [
-        'Usage: pr-risk-scanner [path] [--base origin/main] [--head HEAD] [--files README.md,package.json]',
+        'Usage: pr-risk-scanner [path] [--base origin/main] [--head HEAD] [--files README.md,package.json] [--config config.json]',
         '',
         'Scores PR risk from changed file paths. It does not inspect file contents.',
         ''

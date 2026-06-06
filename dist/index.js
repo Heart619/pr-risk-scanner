@@ -1,6 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.renderText = exports.renderMarkdown = exports.renderJson = exports.getChangedFiles = exports.scanChangedFiles = void 0;
+exports.renderText = exports.renderMarkdown = exports.renderJson = exports.getChangedFiles = exports.scanChangedFiles = exports.readConfig = exports.emptyConfig = void 0;
+var config_1 = require("./config");
+Object.defineProperty(exports, "emptyConfig", { enumerable: true, get: function () { return config_1.emptyConfig; } });
+Object.defineProperty(exports, "readConfig", { enumerable: true, get: function () { return config_1.readConfig; } });
 var scanner_1 = require("./scanner");
 Object.defineProperty(exports, "scanChangedFiles", { enumerable: true, get: function () { return scanner_1.scanChangedFiles; } });
 var git_1 = require("./git");

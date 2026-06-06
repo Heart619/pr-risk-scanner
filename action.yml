@@ -17,6 +17,10 @@ inputs:
   files:
     description: Optional comma or newline separated file list. When set, git diff is skipped.
     required: false
+  config:
+    description: Optional config path relative to the repository path.
+    required: false
+    default: pr-risk-scanner.config.json
   format:
     description: Output format: text, json, or markdown.
     required: false

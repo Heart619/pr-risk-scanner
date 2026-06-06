@@ -1,4 +1,5 @@
-import type { Finding, Report, RiskLevel, ScanOptions, Severity } from './types';
+import { emptyConfig } from './config';
+import type { Finding, Report, RiskLevel, ScanOptions, ScannerConfig, Severity } from './types';
 
 const lockfiles = new Set([
   'bun.lockb',
@@ -21,8 +22,9 @@ const manifests = new Set([
 ]);
 
 export function scanChangedFiles(options: ScanOptions): Report {
-  const files = normalizeFiles(options.files);
-  const findings = files.flatMap((filePath) => findingsForFile(filePath));
+  const config = options.config ?? emptyConfig();
+  const files = normalizeFiles(options.files).filter((filePath) => !matchesPrefix(filePath, config.ignorePrefixes));
+  const findings = files.flatMap((filePath) => findingsForFile(filePath, config));
 
   if (files.length > 0 && findings.length === 0 && files.every(isDocumentationPath)) {
     findings.push({
@@ -50,10 +52,13 @@ function normalizeFiles(files: string[]): string[] {
   return [...new Set(files.map((file) => file.replace(/\\/g, '/').trim()).filter(Boolean))].sort();
 }
 
-function findingsForFile(filePath: string): Finding[] {
+function findingsForFile(filePath: string, config: ScannerConfig): Finding[] {
   const findings: Finding[] = [];
   const basename = filePath.split('/').at(-1) ?? filePath;
 
+  if (matchesPrefix(filePath, config.highRiskPrefixes)) {
+    findings.push(finding('configured-high-risk-path', 'high', 'Path matches configured high-risk prefix.', filePath));
+  }
   if (filePath.startsWith('.github/workflows/')) {
     findings.push(finding('workflow-change', 'high', 'Workflow changes can alter CI permissions or release behavior.', filePath));
   }
@@ -77,6 +82,10 @@ function findingsForFile(filePath: string): Finding[] {
   }
 
   return findings;
+}
+
+function matchesPrefix(filePath: string, prefixes: string[]): boolean {
+  return prefixes.some((prefix) => filePath.startsWith(prefix));
 }
 
 function finding(ruleId: string, severity: Severity, message: string, filePath: string): Finding {

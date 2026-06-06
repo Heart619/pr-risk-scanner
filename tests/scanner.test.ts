@@ -45,4 +45,27 @@ describe('scanChangedFiles', () => {
       }
     ]);
   });
+
+  test('applies configured high-risk and ignored path prefixes', () => {
+    const report = scanChangedFiles({
+      files: ['billing/pricing.ts', 'docs/generated/api.md'],
+      config: {
+        highRiskPrefixes: ['billing/'],
+        ignorePrefixes: ['docs/generated/']
+      }
+    });
+
+    expect(report.summary).toEqual({
+      fileCount: 1,
+      score: 50,
+      riskLevel: 'high'
+    });
+    expect(report.findings).toMatchObject([
+      {
+        ruleId: 'configured-high-risk-path',
+        severity: 'high',
+        filePath: 'billing/pricing.ts'
+      }
+    ]);
+  });
 });
